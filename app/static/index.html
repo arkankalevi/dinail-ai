@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dinail.co | Cek Foto Ukuran Kuku</title>
+<style>
+  :root { --bg:#faf7f5; --card:#ffffff; --text:#2b2326; --muted:#6f6468; --line:#e6dde0; --accent:#c2506f; --ok:#1f7a4d; --okbg:#e4f4ea; --bad:#b3261e; --badbg:#fbe9e7; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1c1719; --card:#262022; --text:#f1e9ec; --muted:#b5a8ad; --line:#3a3135; --accent:#e07a99; --ok:#6fcf9b; --okbg:#1f3328; --bad:#ff8a80; --badbg:#3a2220; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+  main { max-width: 640px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 1.35rem; margin: 8px 0 2px; }
+  p.sub { margin: 0 0 18px; color: var(--muted); font-size: .95rem; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; }
+  label.t { display:block; font-weight:600; font-size:.9rem; margin: 0 0 6px; }
+  input[type=file], select, input[type=password] { width:100%; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--text); font-size:1rem; }
+  .row { margin-bottom: 14px; }
+  .types { display:grid; grid-template-columns: 1fr 1fr; gap:8px; }
+  .types label { border:1px solid var(--line); border-radius:10px; padding:10px; cursor:pointer; display:flex; gap:8px; align-items:flex-start; }
+  .types input { margin-top:4px; }
+  .types span small { display:block; color:var(--muted); }
+  #preview { display:none; width:100%; max-height:320px; object-fit:contain; border-radius:10px; border:1px solid var(--line); background:var(--bg); margin-bottom:14px; }
+  button { width:100%; padding:12px; border:0; border-radius:10px; background:var(--accent); color:#fff; font-size:1rem; font-weight:600; cursor:pointer; }
+  button:disabled { opacity:.55; cursor:not-allowed; }
+  .badge { display:inline-block; padding:6px 12px; border-radius:999px; font-weight:700; font-size:.95rem; }
+  .badge.ok { color:var(--ok); background:var(--okbg); } .badge.bad { color:var(--bad); background:var(--badbg); }
+  ul { margin: 8px 0 0; padding-left: 20px; } li { margin: 4px 0; }
+  .checks { list-style:none; padding:0; } .checks li { display:flex; justify-content:space-between; gap:8px; border-bottom:1px solid var(--line); padding:8px 0; }
+  .checks li:last-child { border-bottom:0; } .pass { color:var(--ok); font-weight:700; } .fail { color:var(--bad); font-weight:700; } .skip { color:var(--muted); font-weight:600; }
+  .note { color:var(--muted); font-size:.88rem; margin-top:10px; }
+  .err { color:var(--bad); background:var(--badbg); border-radius:10px; padding:10px 12px; }
+  details { margin-top: 12px; } summary { cursor:pointer; color:var(--muted); font-size:.9rem; }
+  pre { overflow-x:auto; background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px; font-size:.8rem; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Cek Foto Ukuran Kuku</h1>
+  <p class="sub">Pilih jenis foto, lalu unggah fotonya dengan koin di sampingnya. Sistem memeriksa apakah foto layak dipakai.</p>
+
+  <form id="form" class="card" novalidate>
+    <div class="row">
+      <label class="t">Jenis foto</label>
+      <div class="types">
+        <label><input type="radio" name="photo_type" value="thumb" checked><span>Jempol<small>jempol dan kukunya harus terlihat</small></span></label>
+        <label><input type="radio" name="photo_type" value="four_fingers"><span>Empat jari<small>4 jari dengan seluruh kuku terlihat</small></span></label>
+      </div>
+    </div>
+    <div class="row">
+      <label class="t" for="file">Foto (JPG, PNG, atau WebP)</label>
+      <input id="file" name="image" type="file" accept="image/jpeg,image/png,image/webp">
+    </div>
+    <img id="preview" alt="Pratinjau foto">
+    <div class="row">
+      <label class="t" for="coin">Jenis koin (opsional)</label>
+      <select id="coin" name="coin">
+        <option value="">Belum dipilih</option>
+        <option value="50">Rp50</option><option value="100">Rp100</option><option value="200">Rp200</option>
+        <option value="500">Rp500</option><option value="1000">Rp1000</option>
+      </select>
+    </div>
+    <div class="row hidden" id="keyrow">
+      <label class="t" for="apikey">API key</label>
+      <input id="apikey" type="password" autocomplete="off">
+    </div>
+    <button id="submit" type="submit">Periksa Foto</button>
+  </form>
+
+  <div id="error" class="card err hidden" role="alert"></div>
+
+  <section id="result" class="card hidden" aria-live="polite">
+    <span id="verdict" class="badge"></span>
+    <div id="reasons"></div>
+    <h2 style="font-size:1rem;margin:16px 0 4px">Hasil pemeriksaan</h2>
+    <ul id="checks" class="checks"></ul>
+    <p id="coininfo" class="note"></p>
+    <p id="measure" class="note"></p>
+    <p id="time" class="note"></p>
+    <details><summary>Lihat respons JSON</summary><pre id="raw"></pre></details>
+  </section>
+</main>
+
+<script>
+(function () {
+  var LABELS = { blur: "Ketajaman foto", tilt: "Foto tidak miring", coin: "Koin patokan terlihat", hand: "Tangan terdeteksi", nails: "Kuku terlihat utuh" };
+  var ORDER = ["blur", "tilt", "coin", "hand", "nails"];
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $("form"), fileInput = $("file"), preview = $("preview");
+  function show(el, on) { el.classList.toggle("hidden", !on); }
+  function clearResult() { show($("result"), false); show($("error"), false); }
+
+  fetch("/health").then(function (r) { return r.json(); })
+    .then(function (h) { if (h.auth_required) show($("keyrow"), true); }).catch(function () {});
+
+  fileInput.addEventListener("change", function () {
+    clearResult();
+    var f = fileInput.files && fileInput.files[0];
+    if (!f) { preview.style.display = "none"; return; }
+    try { preview.src = URL.createObjectURL(f); preview.style.display = "block"; } catch (e) { preview.style.display = "none"; }
+  });
+
+  function showError(msg) { var b = $("error"); b.textContent = msg; show(b, true); show($("result"), false); }
+
+  function errorMessage(body) {
+    if (body && Array.isArray(body.detail) && body.detail.length) return body.detail[0].msg;
+    if (body && typeof body.detail === "string") return body.detail;
+    return "Terjadi kesalahan.";
+  }
+
+  function render(j) {
+    show($("error"), false);
+    var q = j.quality, v = $("verdict");
+    v.textContent = q.pass ? "Foto lulus" : "Foto ditolak";
+    v.className = "badge " + (q.pass ? "ok" : "bad");
+    var rs = $("reasons"); rs.textContent = "";
+    if (!q.pass) {
+      var ul = document.createElement("ul");
+      q.reasons.forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+      rs.appendChild(ul);
+    }
+    var cl = $("checks"); cl.textContent = "";
+    ORDER.forEach(function (k) {
+      var c = q.checks[k]; if (!c) return;
+      var li = document.createElement("li");
+      var name = document.createElement("span"); name.textContent = LABELS[k];
+      var st = document.createElement("span");
+      if (c.skipped) { st.className = "skip"; st.textContent = "Tidak diperiksa"; }
+      else {
+        st.className = c.pass ? "pass" : "fail"; st.textContent = c.pass ? "Lulus" : "Gagal";
+        if (k === "nails") st.textContent += " (" + c.detected + " kuku terdeteksi)";
+        if (k === "blur") st.textContent += " (skor " + c.score + ")";
+      }
+      li.appendChild(name); li.appendChild(st); cl.appendChild(li);
+    });
+    var coin = j.coin;
+    $("coininfo").textContent = coin.found
+      ? "Koin terdeteksi: diameter " + coin.diameter_px + " px" + (j.scale_px_per_mm ? ", skala " + j.scale_px_per_mm + " px/mm" : "") + "."
+      : "Koin tidak terdeteksi.";
+    $("measure").textContent = "Saran ukuran belum tersedia (tabel konversi pemilik belum diisi). Ukuran tetap dicek admin.";
+    $("time").textContent = "Waktu proses: " + j.elapsed_ms + " ms";
+    $("raw").textContent = JSON.stringify(j, null, 2);
+    show($("result"), true);
+  }
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    clearResult();
+    var f = fileInput.files && fileInput.files[0];
+    if (!f) { showError("Pilih foto terlebih dahulu."); return; }
+    var fd = new FormData();
+    fd.append("image", f);
+    fd.append("photo_type", form.elements["photo_type"].value);
+    var coin = $("coin").value; if (coin) fd.append("coin", coin);
+    var headers = {}; var key = $("apikey").value; if (key) headers["X-API-Key"] = key;
+    var btn = $("submit"); btn.disabled = true; btn.textContent = "Memeriksa...";
+    fetch("/v1/analyze", { method: "POST", body: fd, headers: headers })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+      .then(function (res) { if (!res.ok) { showError(errorMessage(res.body)); return; } render(res.body); })
+      .catch(function () { showError("Tidak dapat menghubungi layanan. Coba lagi."); })
+      .then(function () { btn.disabled = false; btn.textContent = "Periksa Foto"; });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+image_id,session_id,view,has_coin,label_draft,reason_draft,review_flag,laplacian_var,note,split
+FOTO_001.jpg,S01,thumb,1,layak,,review,12.1,resolusi rendah/kontras rendah; jempol sebagian di tepi bawah,test
+FOTO_002.jpg,S01,four_fingers,1,layak,,review,11.8,resolusi rendah/kontras rendah,test
+FOTO_003.jpg,S02,thumb,1,layak,,ok,100.6,,val
+FOTO_004.jpg,S02,four_fingers,1,layak,,ok,153.5,,val
+FOTO_005.jpg,S03,thumb,1,layak,,ok,773.1,,val
+FOTO_006.jpg,S03,four_fingers,1,layak,,ok,691.7,,val
+FOTO_007.jpg,S04,thumb,1,layak,,ok,493.9,,test
+FOTO_008.jpg,S04,four_fingers,1,layak,,ok,283.3,,test
+FOTO_009.jpg,S05,thumb,1,layak,,review,107.5,"subjek kecil, agak lembut",test
+FOTO_010.jpg,S05,four_fingers,1,layak,,review,58.5,"subjek kecil, agak lembut",test
+FOTO_011.jpg,S06,thumb,1,layak,,ok,431.3,,train
+FOTO_012.jpg,S06,four_fingers,1,layak,,ok,211.5,,train
+FOTO_013.jpg,S07,thumb,1,layak,,review,315.7,jempol masuk dari tepi kiri frame; 2 koin (100 dan 500),train
+FOTO_014.jpg,S07,four_fingers,1,layak,,review,376.2,2 koin (100 dan 500) dekat ujung jari,train
+FOTO_015.jpg,S08,thumb,1,layak,,review,27.0,"landscape lebar, ukuran kuku kecil, tajam rendah",train
+FOTO_016.jpg,S08,four_fingers,1,layak,,review,64.3,"silau/pantulan marmer, tajam rendah",train
+FOTO_017.jpg,S09,thumb,1,layak,,ok,1358.1,,train
+FOTO_018.jpg,S09,four_fingers,1,layak,,ok,1722.9,,train
+FOTO_019.jpg,S10,thumb,1,layak,,review,1628.2,koin kontras rendah terhadap latar,train
+FOTO_020.jpg,S10,four_fingers,1,layak,,review,491.6,koin kontras rendah dan dekat tepi atas,train
+FOTO_021.jpg,S11,thumb,1,layak,,review,233.9,"jempol masuk dari tepi kanan, orientasi horizontal",train
+FOTO_022.jpg,S11,four_fingers,1,layak,,ok,510.9,,train
+FOTO_023.jpg,S12,thumb,1,layak,,review,753.6,ujung jempol dekat tepi bawah frame,test
+FOTO_024.jpg,S12,four_fingers,1,layak,,ok,553.1,,test
+FOTO_025.jpg,S13,thumb,1,layak,,review,115.3,agak lembut,train
+FOTO_026.jpg,S13,four_fingers,1,layak,,review,69.6,agak lembut,train
+FOTO_027.jpg,S14,thumb,1,layak,,ok,343.3,,val
+FOTO_028.jpg,S14,four_fingers,1,layak,,ok,411.1,,val
+FOTO_029.jpg,S15,thumb,1,layak,,ok,866.8,,train
+FOTO_030.jpg,S15,four_fingers,1,layak,,ok,930.6,,train
+FOTO_031.jpg,S16,thumb,1,layak,,ok,510.7,,val
+FOTO_032.jpg,S16,four_fingers,1,layak,,ok,315.9,,val
