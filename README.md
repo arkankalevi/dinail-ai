@@ -59,7 +59,7 @@ Semua alasan tolak dikumpulkan sekaligus (kecuali dua pemberhentian awal di atas
 | `samples/asli/` | foto asli pemilik (jempol + empat jari) dan hasil anotasinya |
 | `samples/real/` | tiga foto tangan asli (CC BY 2.0) untuk uji negatif, plus atribusi |
 | `experiments/` | skrip latih dan catatan dua model ONNX (tidak ikut image Docker) |
-| `tests/` | 65 uji: tabel koin, gerbang kualitas, deteksi & akurasi, tabel ukuran, orkestrasi, API, validasi foto tangan |
+| `tests/` | 68 uji: tabel koin, gerbang kualitas, deteksi & akurasi, tabel ukuran, orkestrasi, API, validasi foto tangan, konteks build Docker |
 
 ## Jalankan
 
@@ -67,7 +67,7 @@ Semua alasan tolak dikumpulkan sekaligus (kecuali dua pemberhentian awal di atas
 python3.12 -m venv venv          # python >=3.10; 3.9 tidak punya wheel numpy>=2.1
 ./venv/bin/pip install -r requirements.txt
 ./venv/bin/python scripts/make_fixtures.py   # fixture uji (sekali, ~10 s)
-./venv/bin/python -m pytest -q               # 65 uji
+./venv/bin/python -m pytest -q               # 68 uji
 ./venv/bin/uvicorn dinail_ai.app:app --port 8000
 ```
 
