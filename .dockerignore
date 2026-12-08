@@ -1,0 +1,17 @@
+.git
+.gitignore
+.dockerignore
+.pytest_cache
+.ruff_cache
+**/__pycache__
+**/*.pyc
+venv
+.venv
+experiments
+fixtures
+samples
+scripts
+tests
+*.md
+size_table.json
+dinail_ai/size_table.json

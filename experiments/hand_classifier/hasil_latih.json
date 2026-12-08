@@ -1,0 +1,65 @@
+{
+ "arch": "mobilenetv3_small_100",
+ "thr": 0.5,
+ "C": 1.0,
+ "evaluasi": [
+  {
+   "set": "sign digits (tangan)",
+   "n_latih": 350,
+   "n_uji": 150,
+   "benar": 150,
+   "akurasi": 1.0
+  },
+  {
+   "set": "11k Hands (tangan)",
+   "n_latih": 105,
+   "n_uji": 45,
+   "benar": 45,
+   "akurasi": 1.0
+  },
+  {
+   "set": "nails web (tangan/kuku)",
+   "n_latih": 84,
+   "n_uji": 36,
+   "benar": 34,
+   "akurasi": 0.944
+  },
+  {
+   "set": "koin di meja (benda)",
+   "n_latih": 70,
+   "n_uji": 30,
+   "benar": 30,
+   "akurasi": 1.0
+  },
+  {
+   "set": "contoh OpenCV (benda)",
+   "n_latih": 16,
+   "n_uji": 8,
+   "benar": 8,
+   "akurasi": 1.0
+  },
+  {
+   "set": "contoh scikit-image (benda)",
+   "n_latih": 14,
+   "n_uji": 7,
+   "benar": 7,
+   "akurasi": 1.0
+  },
+  {
+   "set": "foto tim (tangan)",
+   "n_latih": 16,
+   "n_uji": 16,
+   "benar": 16,
+   "akurasi": 1.0
+  },
+  {
+   "set": "foto tim tanpa tangan (benda)",
+   "n_latih": 16,
+   "n_uji": 16,
+   "benar": 16,
+   "akurasi": 1.0
+  }
+ ],
+ "total_uji": 308,
+ "total_benar": 306
+}

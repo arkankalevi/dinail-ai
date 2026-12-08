@@ -1,7 +1,7 @@
 [tool.ruff]
 target-version = "py312"
 line-length = 120
-exclude = ["venv", ".git", "samples", "fixtures"]
+exclude = ["venv", ".git", "samples", "fixtures", "experiments"]  # experiments: skrip latih, bukan runtime
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "RUF", "UP"]

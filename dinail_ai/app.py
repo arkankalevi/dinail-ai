@@ -6,7 +6,10 @@ Kontrak untuk FS (frontend/backend):
      coin              : "50" | "100" | "200" | "500" | "1000" (opsional, jalur cadangan form)
      nail_width_px     : float (opsional, lebar kuku dari alat ukur di UI/admin)
      coin_diameter_px  : float (opsional, kalau admin mengukur koin manual)
-  -> { ok, quality{pass,reasons,metrics}, coin, scale_px_per_mm, nail{...}, warnings[] }
+     photo_type        : "thumb" | "four_fingers" (opsional; menyalakan pemeriksaan foto tangan + kuku)
+  -> { ok, quality{pass,reasons,metrics,codes,checks}, coin, scale_px_per_mm, nail{...}, warnings[], photo_type }
+
+  ok selalu sama dengan quality.pass: foto yang gagal validasi -> ok = false.
 
   GET  /health       status + versi + status tabel konversi
   GET  /v1/size-table tabel konversi pemilik (kosong = belum diisi)
@@ -25,7 +28,7 @@ from .analyze import analyze
 from .coins import COINS
 from .sizes import read_table
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 SIZE_TABLE_PATH = os.environ.get("DINAIL_SIZE_TABLE", str(Path(__file__).with_name("size_table.json")))
 MAX_BYTES = 12 * 1024 * 1024
 ALLOWED = {"image/jpeg", "image/png", "image/webp"}
@@ -58,6 +61,7 @@ async def analyze_photo(
     coin: str | None = Form(None),
     nail_width_px: float | None = Form(None),
     coin_diameter_px: float | None = Form(None),
+    photo_type: str | None = Form(None),
 ) -> JSONResponse:
     if image.content_type not in ALLOWED:
         raise HTTPException(
@@ -80,6 +84,7 @@ async def analyze_photo(
             nail_width_px=nail_width_px,
             coin_diameter_px=coin_diameter_px,
             size_table_path=SIZE_TABLE_PATH,
+            photo_type=photo_type,
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc

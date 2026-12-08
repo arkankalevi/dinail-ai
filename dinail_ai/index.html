@@ -20,16 +20,27 @@
   .ok { color: var(--ok); } .bad { color: var(--bad); }
   img#preview { max-width: 100%; border-radius: 10px; display: none; }
   ul { margin: 8px 0 0; padding-left: 20px; }
+  table.checks { border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+  table.checks td { padding: 4px 14px 4px 0; border-bottom: 1px solid var(--line); }
+  .skip { color: var(--mut); }
+  code { font-size: 12.5px; }
 </style>
 </head>
 <body>
 <main>
   <h1>dinail AI — cek foto ukuran kuku</h1>
-  <p class="sub">Gerbang kualitas foto + skala patokan koin. Hasil selalu saran; admin tetap mengecek.</p>
+  <p class="sub">Gerbang kualitas foto, validasi tangan dan kuku, dan skala patokan koin. Hasil selalu saran; admin tetap mengecek.</p>
 
   <form id="f">
     <label>Foto tangan + koin
       <input type="file" name="image" accept="image/jpeg,image/png,image/webp" required />
+    </label>
+    <label>Jenis foto
+      <select name="photo_type" required>
+        <option value="">— pilih jenis foto —</option>
+        <option value="thumb">Jempol (1 kuku jempol)</option>
+        <option value="four_fingers">Empat jari (4 kuku)</option>
+      </select>
     </label>
     <label>Jenis koin yang dipakai
       <select name="coin">
@@ -55,6 +66,9 @@
 const f = document.getElementById('f');
 const out = document.getElementById('out');
 const preview = document.getElementById('preview');
+const CHECK_LABEL = { image: 'Resolusi dan cahaya', blur: 'Ketajaman', tilt: 'Kemiringan', coin: 'Koin patokan',
+  hand: 'Foto tangan', nails: 'Kuku' };
+const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
 f.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -62,13 +76,25 @@ f.addEventListener('submit', async (e) => {
   btn.disabled = true;
   out.innerHTML = '<p class="sub">Memproses…</p>';
   try {
-    const res = await fetch('/v1/analyze', { method: 'POST', body: new FormData(f) });
+    const fd = new FormData(f);
+    for (const [k, v] of [...fd.entries()]) if (v === '') fd.delete(k);  // field opsional kosong tidak dikirim
+    const res = await fetch('/v1/analyze', { method: 'POST', body: fd });
     const body = await res.json();
-    if (!res.ok) throw new Error(body.detail || res.statusText);
+    if (!res.ok) throw new Error(typeof body.detail === 'string' ? body.detail : JSON.stringify(body.detail || res.statusText));
     const q = body.quality;
     const lines = [];
     lines.push(`<p class="verdict ${q.pass ? 'ok' : 'bad'}">${q.pass ? 'Foto lolos' : 'Foto ditolak'}</p>`);
-    if (q.reasons && q.reasons.length) lines.push('<ul>' + q.reasons.map((r) => `<li>${r}</li>`).join('') + '</ul>');
+    if (q.reasons && q.reasons.length) lines.push('<ul>' + q.reasons.map((r, i) =>
+      `<li>${esc(r)}${q.codes && q.codes[i] ? ` <code>${esc(q.codes[i])}</code>` : ''}</li>`).join('') + '</ul>');
+    if (q.checks) {
+      const rows = Object.entries(q.checks).map(([name, c]) => {
+        const st = c.pass === true ? '<span class="ok">Lulus</span>'
+          : c.pass === false ? '<span class="bad">Gagal</span>' : '<span class="skip">Tidak diperiksa</span>';
+        const extra = name === 'nails' && c.detected !== undefined && c.pass !== null ? ` · ${c.detected} kuku terdeteksi` : '';
+        return `<tr><td>${CHECK_LABEL[name] || name}</td><td>${st}${extra}</td></tr>`;
+      });
+      lines.push(`<table class="checks">${rows.join('')}</table>`);
+    }
     if (body.coin) lines.push(`<p>Koin: <b>${body.coin.type || 'terdeteksi, jenis belum dipilih'}</b> · diameter ${body.coin.diameter_px} px` +
       (body.coin.diameter_mm ? ` · ${body.coin.diameter_mm} mm` : '') + `</p>`);
     if (body.scale_px_per_mm) lines.push(`<p>Skala: <b>${body.scale_px_per_mm.toFixed(2)} px/mm</b></p>`);
@@ -76,7 +102,7 @@ f.addEventListener('submit', async (e) => {
     out.innerHTML = lines.join('');
     out.insertAdjacentHTML('beforeend', `<pre>${JSON.stringify(body, null, 2)}</pre>`);
   } catch (err) {
-    out.innerHTML = `<p class="bad">${err.message}</p>`;
+    out.innerHTML = `<p class="bad">${esc(typeof err.message === 'string' ? err.message : JSON.stringify(err.message))}</p>`;
   } finally {
     btn.disabled = false;
   }
