@@ -1,5 +1,0 @@
-konfigurasi,thr_blur,thr_tilt,thr_coin,acc_train,acc_val,precision,recall,f1,spesifisitas_foto_asli,TN,FP,FN,TP,rec_blur,rec_nail_cut,rec_no_coin,rec_not_hand,rec_tilt
-A_laplacian_lokal_p90,52.1,11.0,0.4,0.917,0.976,1.0,0.971,0.985,1.0,8,0,1,33,1.0,1.0,0.88,1.0,1.0
-B_tenengrad_p95,739.2,11.0,0.4,0.905,0.952,1.0,0.941,0.97,1.0,8,0,2,32,0.88,1.0,0.88,1.0,1.0
-C_laplacian_global,20.5,11.0,0.45,0.917,0.976,1.0,0.971,0.985,1.0,8,0,1,33,1.0,1.0,0.88,1.0,1.0
-D_reblur_per_sumbu,0.4,11.0,0.4,0.929,0.976,1.0,0.971,0.985,1.0,8,0,1,33,1.0,1.0,0.88,1.0,1.0

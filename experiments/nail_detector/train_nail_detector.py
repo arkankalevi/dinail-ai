@@ -1,7 +1,7 @@
 """Latih segmentasi kuku (U-Net kecil, PyTorch) dari dataset nails_segmentation (COCO polygon), ekspor ke ONNX.
 Inferensi di layanan memakai OpenCV DNN (tanpa PyTorch).
 Pakai:  python scripts/train_nail_detector.py --data /path/nails_segmentation_120_dengan_anotasi --steps 3000
-Bisa dilanjutkan: checkpoint disimpan di models/nail_unet.pt"""
+Bisa dilanjutkan: checkpoint disimpan di dinail_ai/models/nail_unet.pt"""
 import argparse, glob, json, os, random, sys, time
 import cv2, numpy as np
 import torch, torch.nn as nn, torch.nn.functional as F
@@ -125,7 +125,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--data', required=True); ap.add_argument('--steps', type=int, default=3000)
     ap.add_argument('--budget', type=float, default=1e9, help='batas detik per sesi (untuk dilanjutkan)')
-    ap.add_argument('--ckpt', default='models/nail_unet.pt'); ap.add_argument('--onnx', default='models/nail_unet.onnx')
+    ap.add_argument('--ckpt', default='dinail_ai/models/nail_unet.pt'); ap.add_argument('--onnx', default='dinail_ai/models/nail_unet.onnx')
     ap.add_argument('--extra', default=None, help='folder berisi images/ dan masks/ tambahan (pseudo-label; file neg_* = negatif tanpa kuku)')
     ap.add_argument('--init', default=None, help='bobot awal (.pt) untuk fine-tune'); ap.add_argument('--lr', type=float, default=4e-3)
     ap.add_argument('--pos_repeat', type=int, default=6); ap.add_argument('--neg_repeat', type=int, default=2); ap.add_argument('--use_last', action='store_true')

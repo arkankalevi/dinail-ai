@@ -9,7 +9,7 @@ Data negatif (benda)   : foto koin di meja (data tambahan DS), contoh OpenCV (sa
 Evaluasi tertahan      : porsi tiap dataset yang tidak dipakai melatih + foto tim sesi val/test.
 
 Pakai (di environment yang punya torch, timm, scikit-learn, opencv):
-  python train_hand_classifier.py --arch mobilenetv3_small_100 --weights mnv3s.pth --out ../../models/hand_cls.onnx \
+  python train_hand_classifier.py --arch mobilenetv3_small_100 --weights mnv3s.pth --out ../../dinail_ai/models/hand_cls.onnx \
      --signs DIR --hands DIR --nails DIR --coins DIR --cvsamples DIR --sksamples DIR --team DIR --labels labels_draft.csv --synth DIR
 """
 import argparse, glob, json, os, random

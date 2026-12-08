@@ -56,23 +56,33 @@ def metrics(img: np.ndarray) -> dict[str, Any]:
     }
 
 
+def gate_items(m: dict[str, Any], coin_radius_px: float | None) -> list[tuple[str, str]]:
+    """Seperti `gate`, tetapi setiap alasan disertai kodenya: [(kode, teks), ...]."""
+    items: list[tuple[str, str]] = []
+    if m["min_side"] < QUALITY["min_side_px"]:
+        items.append((
+            "LOW_RESOLUTION",
+            f"Foto terlalu kecil ({m['min_side']} px), minimal {QUALITY['min_side_px']} px.",
+        ))
+    if m["sharpness"] < QUALITY["sharpness_min"]:
+        items.append((
+            "BLURRY",
+            f"Foto buram (ketajaman {m['sharpness']:.0f}, minimal {QUALITY['sharpness_min']:.0f})."
+            " Pegang kamera lebih stabil atau dekatkan cahaya.",
+        ))
+    if not (QUALITY["brightness_min"] <= m["brightness"] <= QUALITY["brightness_max"]):
+        items.append(("BAD_LIGHTING", f"Pencahayaan tidak wajar (kecerahan {m['brightness']})."))
+    if coin_radius_px is None:
+        items.append(("NO_REFERENCE", "Patokan koin tidak terdeteksi: letakkan koin datar di samping tangan."))
+    elif coin_radius_px < m["min_side"] * QUALITY["coin_min_radius_frac_ok"]:
+        items.append((
+            "COIN_TOO_SMALL",
+            f"Koin terlalu kecil di foto (diameter {round(2 * coin_radius_px)} px). "
+            "Dekatkan kamera supaya koin minimal 12% lebar foto.",
+        ))
+    return items
+
+
 def gate(m: dict[str, Any], coin_radius_px: float | None) -> list[str]:
     """Daftar alasan foto ditolak; kosong berarti lolos."""
-    reasons: list[str] = []
-    if m["min_side"] < QUALITY["min_side_px"]:
-        reasons.append(f"Foto terlalu kecil ({m['min_side']} px), minimal {QUALITY['min_side_px']} px.")
-    if m["sharpness"] < QUALITY["sharpness_min"]:
-        reasons.append(
-            f"Foto buram (ketajaman {m['sharpness']:.0f}, minimal {QUALITY['sharpness_min']:.0f})."
-            " Pegang kamera lebih stabil atau dekatkan cahaya."
-        )
-    if not (QUALITY["brightness_min"] <= m["brightness"] <= QUALITY["brightness_max"]):
-        reasons.append(f"Pencahayaan tidak wajar (kecerahan {m['brightness']}).")
-    if coin_radius_px is None:
-        reasons.append("Patokan koin tidak terdeteksi: letakkan koin datar di samping tangan.")
-    elif coin_radius_px < m["min_side"] * QUALITY["coin_min_radius_frac_ok"]:
-        reasons.append(
-            f"Koin terlalu kecil di foto (diameter {round(2 * coin_radius_px)} px). "
-            "Dekatkan kamera supaya koin minimal 12% lebar foto."
-        )
-    return reasons
+    return [text for _, text in gate_items(m, coin_radius_px)]

@@ -1,6 +1,6 @@
 # Detektor kuku (dipakai layanan)
 
-Model `models/nail_unet.onnx` (0,5 MB): U-Net kecil (kanal 8-16-32-64) untuk segmentasi kuku, dijalankan lewat `cv2.dnn` di layanan (tanpa PyTorch di VPS). PyTorch hanya dipakai saat melatih.
+Model `dinail_ai/models/nail_unet.onnx` (0,5 MB): U-Net kecil (kanal 8-16-32-64) untuk segmentasi kuku, dijalankan lewat `cv2.dnn` di layanan (tanpa PyTorch di VPS). PyTorch hanya dipakai saat melatih.
 
 ## Cara model dibuat
 1. **Pra-latih** dari dataset publik `nails_segmentation` (114 gambar, anotasi COCO polygon; Roboflow Universe, CC BY 4.0): 8000 langkah, potongan 128 px, IoU validasi pada gambar web sekitar 0,30.
@@ -12,10 +12,10 @@ Model `models/nail_unet.onnx` (0,5 MB): U-Net kecil (kanal 8-16-32-64) untuk seg
    ```bash
    python train_nail_detector.py --data ... --extra folder_extra --init nail_unet.pt --lr 1.5e-3 --steps 3000 --use_last
    ```
-Skrip pembuat label semu tidak disertakan (dikerjakan manual dengan `src/nails.py`).
+Skrip pembuat label semu tidak disertakan (dikerjakan manual dengan `dinail_ai/nails.py`).
 
-## Pasca-proses di layanan (`src/nails.py`)
-Threshold peluang 0,7; buang komponen terlalu kecil/besar; buang komponen yang tertutup lingkaran koin; ukuran antar-kuku harus mirip (0,5x sampai 3x median); kuku yang menyentuh tepi foto dianggap terpotong.
+## Pasca-proses di layanan (`dinail_ai/nails.py`)
+Threshold peluang 0,7 dengan TTA 4 orientasi cermin; komponen 0,06% sampai 3% luas foto; buang motif kecil di dalam lingkaran koin dan komponen seukuran koin yang tampak seperti logam (|Laplacian| >= 2,7 dan saturasi <= 55); kuku harus >= 0,5x komponen terbesar dengan rerata peluang >= 0,85; kuku yang menyentuh margin 1,2% tepi foto dianggap terpotong.
 
 ## Hasil dan batasan
 - Hitungan kuku tepat pada 12 dari 16 foto tim sesi val+test (parameter pasca-proses dipilih di 16 foto itu, jadi optimistis) dan 11 dari 16 di train.
